@@ -1,6 +1,6 @@
-# ERA Academy — Week 1
+# VetBoss — Week 1
 
-Full-stack project built during Week 1 of the ERA Academy backend development course.
+Full-stack project built during Week 1 of the VetBoss backend development course.
 
 ## What's Inside
 

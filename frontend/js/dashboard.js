@@ -1,7 +1,7 @@
 const BACKEND_URL = "http://localhost:3000";
 
 // Redirect if not logged in
-var userData = JSON.parse(localStorage.getItem("era_user"));
+var userData = JSON.parse(localStorage.getItem("vetboss_user"));
 if (!userData) {
   window.location.href = "index.html";
 }
@@ -195,6 +195,6 @@ function formatDate(dateStr) {
 }
 
 function logout() {
-  localStorage.removeItem("era_user");
+  localStorage.removeItem("vetboss_user");
   window.location.href = "index.html";
 }
