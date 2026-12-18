@@ -1,6 +1,6 @@
-# VetBoss — Week 1
+# VetBoss Academy — Week 1
 
-Full-stack project built during Week 1 of the VetBoss backend development course.
+Full-stack project built during Week 1 of the VetBoss Academy backend development course.
 
 ## What's Inside
 
