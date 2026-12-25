@@ -39,13 +39,12 @@ window.addEventListener("pageshow", function () {
 });
 
 function startDashboard() {
-  var fullName   = userData.first_name + " " + userData.last_name;
-  var studentId  = userData.student_id;
+  var fullName = userData.first_name + " " + userData.last_name;
 
   // Show name in navbar
   var dashboardUser = document.getElementById("dashboard-user");
   if (dashboardUser) {
-    dashboardUser.textContent = "👤 " + fullName;
+    dashboardUser.textContent = fullName;
   }
 
   // Personalize welcome heading
@@ -54,37 +53,7 @@ function startDashboard() {
     welcomeHeading.textContent = "Welcome back, " + userData.first_name + "!";
   }
 
-  // Fetch student profile to show grade level
-  if (studentId) {
-    fetch(BACKEND_URL + "/students/" + studentId)
-      .then(function (response) { return response.json(); })
-      .then(function (data) {
-        var gradeEl = document.getElementById("student-grade");
-        if (gradeEl && data.grade_level) {
-          gradeEl.textContent = "Grade Level: " + data.grade_level;
-        }
-      })
-      .catch(function () {});
-  }
-
-  // Load all tabs on page load
   loadClasses();
-  loadGrades();
-  loadAssignments();
-  loadAttendance();
-}
-
-// ── TAB SWITCHING ─────────────────────────────────────────────────────────────
-
-function switchTab(tabName, btn) {
-  document.querySelectorAll(".tab-content").forEach(function (c) {
-    c.classList.remove("active");
-  });
-  document.querySelectorAll(".tab-btn").forEach(function (b) {
-    b.classList.remove("active");
-  });
-  document.getElementById("tab-" + tabName).classList.add("active");
-  btn.classList.add("active");
 }
 
 // ── MY CLASSES ────────────────────────────────────────────────────────────────
@@ -117,116 +86,6 @@ function loadClasses() {
     });
 }
 
-// ── MY GRADES ─────────────────────────────────────────────────────────────────
-
-function loadGrades() {
-  var studentId = userData.student_id;
-
-  if (!studentId) {
-    document.getElementById("grades-content").innerHTML =
-      '<p class="no-classes">No student ID linked to this account. Please contact the school office.</p>';
-    return;
-  }
-
-  fetch(BACKEND_URL + "/students/" + studentId + "/grades")
-    .then(function (response) { return response.json(); })
-    .then(function (data) {
-      var content = document.getElementById("grades-content");
-
-      if (data.length === 0) {
-        content.innerHTML = '<p class="no-classes">No grades recorded yet.</p>';
-        return;
-      }
-
-      var html = '<table class="classes-table"><thead><tr><th>Class</th><th>Grade</th></tr></thead><tbody>';
-      data.forEach(function (g) {
-        html += "<tr><td>" + escapeHtml(g.class_name) +
-          "</td><td><span class='grade-badge'>" + escapeHtml(g.grade_value) + "</span></td></tr>";
-      });
-      html += "</tbody></table>";
-      content.innerHTML = html;
-    })
-    .catch(function () {
-      document.getElementById("grades-content").innerHTML =
-        '<p class="error-text">Could not load grades. Make sure the server is running.</p>';
-    });
-}
-
-// ── MY ASSIGNMENTS ────────────────────────────────────────────────────────────
-
-function loadAssignments() {
-  var studentId = userData.student_id;
-
-  if (!studentId) {
-    document.getElementById("assignments-content").innerHTML =
-      '<p class="no-classes">No student ID linked to this account. Please contact the school office.</p>';
-    return;
-  }
-
-  fetch(BACKEND_URL + "/students/" + studentId + "/assignments")
-    .then(function (response) { return response.json(); })
-    .then(function (data) {
-      var content = document.getElementById("assignments-content");
-
-      if (data.length === 0) {
-        content.innerHTML = '<p class="no-classes">No assignments found.</p>';
-        return;
-      }
-
-      var html = '<table class="classes-table"><thead><tr><th>Class</th><th>Assignment</th><th>Due Date</th><th>Score</th></tr></thead><tbody>';
-      data.forEach(function (a) {
-        var score = a.score !== null
-          ? escapeHtml(a.score) + " / " + escapeHtml(a.max_points)
-          : "<span class='pending-badge'>Pending</span>";
-        html += "<tr><td>" + escapeHtml(a.class_name) + "</td><td>" + escapeHtml(a.assignment_name) +
-          "</td><td>" + escapeHtml(formatDate(a.due_date)) + "</td><td>" + score + "</td></tr>";
-      });
-      html += "</tbody></table>";
-      content.innerHTML = html;
-    })
-    .catch(function () {
-      document.getElementById("assignments-content").innerHTML =
-        '<p class="error-text">Could not load assignments. Make sure the server is running.</p>';
-    });
-}
-
-// ── MY ATTENDANCE ─────────────────────────────────────────────────────────────
-
-function loadAttendance() {
-  var studentId = userData.student_id;
-
-  if (!studentId) {
-    document.getElementById("attendance-content").innerHTML =
-      '<p class="no-classes">No student ID linked to this account. Please contact the school office.</p>';
-    return;
-  }
-
-  fetch(BACKEND_URL + "/students/" + studentId + "/attendance")
-    .then(function (response) { return response.json(); })
-    .then(function (data) {
-      var content = document.getElementById("attendance-content");
-
-      if (data.length === 0) {
-        content.innerHTML = '<p class="no-classes">No attendance records found.</p>';
-        return;
-      }
-
-      var html = '<table class="classes-table"><thead><tr><th>Class</th><th>Date</th><th>Status</th></tr></thead><tbody>';
-      data.forEach(function (a) {
-        var statusText = a.status || "Unknown";
-        var statusClass = "status-" + String(statusText).toLowerCase().replace(/[^a-z0-9_-]/g, "");
-        html += "<tr><td>" + escapeHtml(a.class_name) + "</td><td>" + escapeHtml(formatDate(a.date)) +
-          "</td><td><span class='status-badge " + statusClass + "'>" + escapeHtml(statusText) + "</span></td></tr>";
-      });
-      html += "</tbody></table>";
-      content.innerHTML = html;
-    })
-    .catch(function () {
-      document.getElementById("attendance-content").innerHTML =
-        '<p class="error-text">Could not load attendance. Make sure the server is running.</p>';
-    });
-}
-
 // ── HELPERS ───────────────────────────────────────────────────────────────────
 
 function escapeHtml(value) {
@@ -239,23 +98,9 @@ function escapeHtml(value) {
     .replace(/'/g, "&#39;");
 }
 
-function formatDate(dateStr) {
-  if (!dateStr) return "—";
-
-  // Keep the calendar day from YYYY-MM-DD, including UTC midnight values
-  // such as 2026-01-15T00:00:00.000Z, so US timezones do not show the day before.
-  var datePart = String(dateStr).slice(0, 10);
-  var parts = datePart.split("-");
-  if (parts.length === 3 && parts[0].length === 4) {
-    var localDate = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-    return localDate.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-  }
-
-  var d = new Date(dateStr);
-  return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-}
-
 function logout() {
   localStorage.removeItem("vetboss_user");
+  localStorage.removeItem("first_name");
+  localStorage.removeItem("last_name");
   window.location.href = "index.html";
 }

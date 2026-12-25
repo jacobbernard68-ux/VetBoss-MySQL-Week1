@@ -529,53 +529,12 @@ box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
 .dashboard-heading {
   font-size: 32px;
   color: #0b4ca2;
-  margin-bottom: 8px;
-}
-
-.dashboard-subheading {
-  font-size: 16px;
-  color: #666;
-  margin-bottom: 40px;
-}
-
-.tab-nav {
-  display: flex;
-  gap: 4px;
-  margin-bottom: 0;
-}
-
-.tab-btn {
-  padding: 12px 24px;
-  font-size: 15px;
-  font-weight: bold;
-  border: none;
-  border-radius: 8px 8px 0 0;
-  background-color: #dce8f8;
-  color: #0b4ca2;
-  cursor: pointer;
-  transition: background-color 0.2s ease;
-}
-
-.tab-btn:hover {
-  background-color: #c2d8f4;
-}
-
-.tab-btn.active {
-  background-color: white;
-  color: #0b4ca2;
-}
-
-.tab-content {
-  display: none;
-}
-
-.tab-content.active {
-  display: block;
+  margin-bottom: 24px;
 }
 
 .dashboard-card {
   background-color: white;
-  border-radius: 0 10px 10px 10px;
+  border-radius: 10px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
   padding: 30px;
 }
@@ -731,23 +690,15 @@ box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
     padding: 32px 12px;
   }
 
-  .tab-nav {
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .tab-btn {
-    flex: 1 1 calc(50% - 6px);
-    padding: 10px 8px;
-    font-size: 13px;
-    border-radius: 8px;
-  }
-
   .dashboard-card {
-    border-radius: 10px;
-    margin-top: 8px;
     padding: 18px 12px;
     overflow-x: auto;
+  }
+
+  .logo {
+    max-width: 62%;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .nav-right {
@@ -757,6 +708,13 @@ box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
   .logout-btn {
     padding: 6px 10px;
     font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .nav-user.visible {
+    max-width: 38%;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   
 }

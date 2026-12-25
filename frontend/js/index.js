@@ -37,30 +37,38 @@ window.addEventListener("scroll", function () {
   }
 });
 
-// Show the logged-in student in the navbar, with a link back to the dashboard
-function showNavUser() {
+// Show the logged-in student in the navbar, with a link to My Classes
+function showLoggedInUser(user) {
+  const logo = document.querySelector(".logo");
+  if (logo && user && user.first_name && user.last_name) {
+    logo.textContent = user.first_name + " " + user.last_name + " | VetBoss Academy";
+  }
+
   const navUser = document.getElementById("nav-user");
   if (!navUser) return;
 
+  const link = document.createElement("a");
+  link.href = "dashboard.html";
+  link.textContent = "My Classes";
+  navUser.textContent = "";
+  navUser.appendChild(link);
+  navUser.classList.add("visible");
+}
+
+function showSavedUser() {
   const stored = localStorage.getItem("vetboss_user");
   if (!stored) return;
 
   try {
     const user = JSON.parse(stored);
-    if (!user || !user.first_name) return;
-
-    const link = document.createElement("a");
-    link.href = "dashboard.html";
-    link.textContent = "👤 " + user.first_name;
-    navUser.textContent = "";
-    navUser.appendChild(link);
-    navUser.classList.add("visible");
+    if (!user || !user.first_name || !user.last_name) return;
+    showLoggedInUser(user);
   } catch (error) {
     localStorage.removeItem("vetboss_user");
   }
 }
 
-showNavUser();
+showSavedUser();
 
 // ── SECTION LOADER ────────────────────────────────────────────────────────────
 
@@ -160,7 +168,9 @@ function attachAuthListeners() {
         .then(function (data) {
           if (data.message) {
             // Success — user was created
-            alert("Account created successfully! You can now log in.");
+            localStorage.setItem("first_name", first_name);
+            localStorage.setItem("last_name", last_name);
+            alert("Account created! Welcome, " + first_name + "! You can now log in.");
             signupForm.reset();
           } else {
             // Backend returned a validation or server error
@@ -216,10 +226,13 @@ function attachAuthListeners() {
           if (data.message) {
             localStorage.setItem("vetboss_user", JSON.stringify({
               first_name: data.first_name,
-              last_name:  data.last_name,
-              student_id: data.student_id
+              last_name:  data.last_name
             }));
-            window.location.href = "dashboard.html";
+            localStorage.setItem("first_name", data.first_name);
+            localStorage.setItem("last_name", data.last_name);
+            showLoggedInUser(data);
+            alert("Login successful! Welcome back, " + data.first_name + "!");
+            loginForm.reset();
           } else {
             alert("Error: " + data.error);
           }
