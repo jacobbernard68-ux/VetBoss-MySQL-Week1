@@ -57,14 +57,26 @@ function showLoggedInUser(user) {
 
 function showSavedUser() {
   const stored = localStorage.getItem("vetboss_user");
-  if (!stored) return;
 
-  try {
-    const user = JSON.parse(stored);
-    if (!user || !user.first_name || !user.last_name) return;
-    showLoggedInUser(user);
-  } catch (error) {
-    localStorage.removeItem("vetboss_user");
+  if (stored) {
+    try {
+      const user = JSON.parse(stored);
+      if (user && user.first_name && user.last_name) {
+        showLoggedInUser(user);
+        return;
+      }
+      localStorage.removeItem("vetboss_user");
+    } catch (error) {
+      localStorage.removeItem("vetboss_user");
+    }
+    return;
+  }
+
+  // Day 5 Step 7 saves the name in these two keys instead of vetboss_user.
+  const firstName = localStorage.getItem("first_name");
+  const lastName = localStorage.getItem("last_name");
+  if (firstName && lastName) {
+    showLoggedInUser({ first_name: firstName, last_name: lastName });
   }
 }
 

@@ -3,19 +3,28 @@ const BACKEND_URL = "http://localhost:3000";
 // Read the saved login. Missing or damaged data should not crash the page.
 function getStoredUser() {
   var stored = localStorage.getItem("vetboss_user");
-  if (!stored) return null;
 
-  try {
-    var parsed = JSON.parse(stored);
-    if (!parsed || !parsed.first_name || !parsed.last_name) {
+  if (stored) {
+    try {
+      var parsed = JSON.parse(stored);
+      if (parsed && parsed.first_name && parsed.last_name) {
+        return parsed;
+      }
       localStorage.removeItem("vetboss_user");
-      return null;
+    } catch (error) {
+      localStorage.removeItem("vetboss_user");
     }
-    return parsed;
-  } catch (error) {
-    localStorage.removeItem("vetboss_user");
     return null;
   }
+
+  // Day 5 Step 7 saves the name in these two keys instead of vetboss_user.
+  var firstName = localStorage.getItem("first_name");
+  var lastName = localStorage.getItem("last_name");
+  if (firstName && lastName) {
+    return { first_name: firstName, last_name: lastName };
+  }
+
+  return null;
 }
 
 var userData = getStoredUser();
