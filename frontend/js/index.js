@@ -13,6 +13,20 @@ function toggleMenu() {
   }
 }
 
+function closeMenu() {
+  const menu   = document.getElementById("navMenu");
+  const toggle = document.getElementById("menuToggle");
+
+  if (menu) menu.classList.remove("active");
+  if (toggle) toggle.textContent = "☰";
+}
+
+document.querySelectorAll(".nav-links a").forEach(function (link) {
+  link.addEventListener("click", function () {
+    closeMenu();
+  });
+});
+
 window.addEventListener("scroll", function () {
   const navbar = document.querySelector(".navbar");
 
@@ -23,11 +37,59 @@ window.addEventListener("scroll", function () {
   }
 });
 
+// Show the logged-in student in the navbar, with a link to My Classes
+function showLoggedInUser(user) {
+  const logo = document.querySelector(".logo");
+  if (logo && user && user.first_name && user.last_name) {
+    logo.textContent = user.first_name + " " + user.last_name + " | VetBoss Academy";
+  }
+
+  const navUser = document.getElementById("nav-user");
+  if (!navUser) return;
+
+  const link = document.createElement("a");
+  link.href = "dashboard.html";
+  link.textContent = "My Classes";
+  navUser.textContent = "";
+  navUser.appendChild(link);
+  navUser.classList.add("visible");
+}
+
+function showSavedUser() {
+  const stored = localStorage.getItem("vetboss_user");
+
+  if (stored) {
+    try {
+      const user = JSON.parse(stored);
+      if (user && user.first_name && user.last_name) {
+        showLoggedInUser(user);
+        return;
+      }
+      localStorage.removeItem("vetboss_user");
+    } catch (error) {
+      localStorage.removeItem("vetboss_user");
+    }
+    return;
+  }
+
+  // Day 5 Step 7 saves the name in these two keys instead of vetboss_user.
+  const firstName = localStorage.getItem("first_name");
+  const lastName = localStorage.getItem("last_name");
+  if (firstName && lastName) {
+    showLoggedInUser({ first_name: firstName, last_name: lastName });
+  }
+}
+
+showSavedUser();
+
 // ── SECTION LOADER ────────────────────────────────────────────────────────────
 
 function loadSection(elementId, filePath) {
-  fetch(filePath)
+  return fetch(filePath)
     .then(function (response) {
+      if (!response.ok) {
+        throw new Error("Failed to load " + filePath);
+      }
       return response.text();
     })
     .then(function (data) {
@@ -45,11 +107,22 @@ function loadSection(elementId, filePath) {
     });
 }
 
-loadSection("hero-section",     "sections/hero.html");
-loadSection("features-section", "sections/features.html");
-loadSection("auth-section",     "sections/auth.html");
-loadSection("contact-section",  "sections/contact.html");
-loadSection("cta-section",      "sections/cta.html");
+Promise.all([
+  loadSection("hero-section",     "sections/hero.html"),
+  loadSection("features-section", "sections/features.html"),
+  loadSection("auth-section",     "sections/auth.html"),
+  loadSection("contact-section",  "sections/contact.html"),
+  loadSection("cta-section",      "sections/cta.html")
+]).then(function () {
+  // Direct links such as index.html#contact-section should land on that section
+  // after the section HTML has been inserted.
+  if (!window.location.hash) return;
+
+  const target = document.getElementById(window.location.hash.slice(1));
+  if (target) {
+    target.scrollIntoView({ behavior: "smooth" });
+  }
+});
 
 // ── BACKEND URL ───────────────────────────────────────────────────────────────
 // Change this if your backend runs on a different port
@@ -107,7 +180,9 @@ function attachAuthListeners() {
         .then(function (data) {
           if (data.message) {
             // Success — user was created
-            alert("Account created successfully! You can now log in.");
+            localStorage.setItem("first_name", first_name);
+            localStorage.setItem("last_name", last_name);
+            alert("Account created! Welcome, " + first_name + "! You can now log in.");
             signupForm.reset();
           } else {
             // Backend returned a validation or server error
@@ -161,12 +236,15 @@ function attachAuthListeners() {
         })
         .then(function (data) {
           if (data.message) {
-            localStorage.setItem("era_user", JSON.stringify({
+            localStorage.setItem("vetboss_user", JSON.stringify({
               first_name: data.first_name,
-              last_name:  data.last_name,
-              student_id: data.student_id
+              last_name:  data.last_name
             }));
-            window.location.href = "dashboard.html";
+            localStorage.setItem("first_name", data.first_name);
+            localStorage.setItem("last_name", data.last_name);
+            showLoggedInUser(data);
+            alert("Login successful! Welcome back, " + data.first_name + "!");
+            loginForm.reset();
           } else {
             alert("Error: " + data.error);
           }
