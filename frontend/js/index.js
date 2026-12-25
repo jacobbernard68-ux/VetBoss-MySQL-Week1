@@ -13,6 +13,20 @@ function toggleMenu() {
   }
 }
 
+function closeMenu() {
+  const menu   = document.getElementById("navMenu");
+  const toggle = document.getElementById("menuToggle");
+
+  if (menu) menu.classList.remove("active");
+  if (toggle) toggle.textContent = "☰";
+}
+
+document.querySelectorAll(".nav-links a").forEach(function (link) {
+  link.addEventListener("click", function () {
+    closeMenu();
+  });
+});
+
 window.addEventListener("scroll", function () {
   const navbar = document.querySelector(".navbar");
 
@@ -23,11 +37,39 @@ window.addEventListener("scroll", function () {
   }
 });
 
+// Show the logged-in student in the navbar, with a link back to the dashboard
+function showNavUser() {
+  const navUser = document.getElementById("nav-user");
+  if (!navUser) return;
+
+  const stored = localStorage.getItem("vetboss_user");
+  if (!stored) return;
+
+  try {
+    const user = JSON.parse(stored);
+    if (!user || !user.first_name) return;
+
+    const link = document.createElement("a");
+    link.href = "dashboard.html";
+    link.textContent = "👤 " + user.first_name;
+    navUser.textContent = "";
+    navUser.appendChild(link);
+    navUser.classList.add("visible");
+  } catch (error) {
+    localStorage.removeItem("vetboss_user");
+  }
+}
+
+showNavUser();
+
 // ── SECTION LOADER ────────────────────────────────────────────────────────────
 
 function loadSection(elementId, filePath) {
-  fetch(filePath)
+  return fetch(filePath)
     .then(function (response) {
+      if (!response.ok) {
+        throw new Error("Failed to load " + filePath);
+      }
       return response.text();
     })
     .then(function (data) {
@@ -45,11 +87,22 @@ function loadSection(elementId, filePath) {
     });
 }
 
-loadSection("hero-section",     "sections/hero.html");
-loadSection("features-section", "sections/features.html");
-loadSection("auth-section",     "sections/auth.html");
-loadSection("contact-section",  "sections/contact.html");
-loadSection("cta-section",      "sections/cta.html");
+Promise.all([
+  loadSection("hero-section",     "sections/hero.html"),
+  loadSection("features-section", "sections/features.html"),
+  loadSection("auth-section",     "sections/auth.html"),
+  loadSection("contact-section",  "sections/contact.html"),
+  loadSection("cta-section",      "sections/cta.html")
+]).then(function () {
+  // Direct links such as index.html#contact-section should land on that section
+  // after the section HTML has been inserted.
+  if (!window.location.hash) return;
+
+  const target = document.getElementById(window.location.hash.slice(1));
+  if (target) {
+    target.scrollIntoView({ behavior: "smooth" });
+  }
+});
 
 // ── BACKEND URL ───────────────────────────────────────────────────────────────
 // Change this if your backend runs on a different port
