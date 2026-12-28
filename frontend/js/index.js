@@ -13,6 +13,20 @@ function toggleMenu() {
   }
 }
 
+function closeMenu() {
+  const menu   = document.getElementById("navMenu");
+  const toggle = document.getElementById("menuToggle");
+
+  if (menu) menu.classList.remove("active");
+  if (toggle) toggle.textContent = "☰";
+}
+
+document.querySelectorAll(".nav-links a").forEach(function (link) {
+  link.addEventListener("click", function () {
+    closeMenu();
+  });
+});
+
 window.addEventListener("scroll", function () {
   const navbar = document.querySelector(".navbar");
 
@@ -23,11 +37,62 @@ window.addEventListener("scroll", function () {
   }
 });
 
+// Show the logged-in student in the navbar, with a My Classes link in .nav-links
+function showLoggedInUser(user) {
+  const logo = document.querySelector(".logo");
+  if (logo && user && user.first_name && user.last_name) {
+    logo.textContent = user.first_name + " " + user.last_name + " | VetBoss Academy";
+  }
+
+  const navLinks = document.querySelector(".nav-links");
+  if (!navLinks || document.getElementById("dashboard-link")) return;
+
+  const item = document.createElement("li");
+  const link = document.createElement("a");
+  link.id = "dashboard-link";
+  link.href = "dashboard.html";
+  link.textContent = "My Classes";
+  link.addEventListener("click", function () {
+    closeMenu();
+  });
+  item.appendChild(link);
+  navLinks.appendChild(item);
+}
+
+function showSavedUser() {
+  // The pre-built login handler saves the name in these two keys.
+  const firstName = localStorage.getItem("first_name");
+  const lastName = localStorage.getItem("last_name");
+  if (firstName && lastName) {
+    showLoggedInUser({ first_name: firstName, last_name: lastName });
+    return;
+  }
+
+  const stored = localStorage.getItem("vetboss_user");
+  if (!stored) return;
+
+  try {
+    const user = JSON.parse(stored);
+    if (user && user.first_name && user.last_name) {
+      showLoggedInUser(user);
+      return;
+    }
+    localStorage.removeItem("vetboss_user");
+  } catch (error) {
+    localStorage.removeItem("vetboss_user");
+  }
+}
+
+showSavedUser();
+
 // ── SECTION LOADER ────────────────────────────────────────────────────────────
 
 function loadSection(elementId, filePath) {
-  fetch(filePath)
+  return fetch(filePath)
     .then(function (response) {
+      if (!response.ok) {
+        throw new Error("Failed to load " + filePath);
+      }
       return response.text();
     })
     .then(function (data) {
@@ -45,22 +110,28 @@ function loadSection(elementId, filePath) {
     });
 }
 
-loadSection("hero-section",     "sections/hero.html");
-loadSection("features-section", "sections/features.html");
-loadSection("auth-section",     "sections/auth.html");
-loadSection("contact-section",  "sections/contact.html");
-loadSection("cta-section",      "sections/cta.html");
+Promise.all([
+  loadSection("hero-section",     "sections/hero.html"),
+  loadSection("features-section", "sections/features.html"),
+  loadSection("auth-section",     "sections/auth.html"),
+  loadSection("contact-section",  "sections/contact.html"),
+  loadSection("cta-section",      "sections/cta.html")
+]).then(function () {
+  // Direct links such as index.html#contact-section should land on that section
+  // after the section HTML has been inserted.
+  if (!window.location.hash) return;
 
-// ── BACKEND URL ───────────────────────────────────────────────────────────────
-// Change this if your backend runs on a different port
-const BACKEND_URL = "http://localhost:3000";
+  const target = document.getElementById(window.location.hash.slice(1));
+  if (target) {
+    target.scrollIntoView({ behavior: "smooth" });
+  }
+});
 
 // ── AUTH FORMS ────────────────────────────────────────────────────────────────
 
 function attachAuthListeners() {
-
-  // ── SIGNUP FORM ──────────────────────────────────────────────────────────
   const signupForm = document.getElementById("signup-form");
+  const loginForm = document.getElementById("login-form");
 
   if (signupForm) {
     signupForm.addEventListener("submit", function (event) {
@@ -71,108 +142,86 @@ function attachAuthListeners() {
       const email      = document.getElementById("signup-email").value.trim();
       const password   = document.getElementById("signup-password").value;
 
-      // ── Frontend validation ──────────────────────────────────────────────
-
-      // Rule 1: password must be at least 8 characters
       if (password.length < 8) {
         alert("Password must be at least 8 characters long.");
         return;
       }
 
-      // Rule 2: password must contain at least one special character
-      // Must match the backend regex exactly: /[!@#$%]/
       const specialCharPattern = /[!@#$%]/;
       if (!specialCharPattern.test(password)) {
         alert("Password must include at least one special character: ! @ # $ %");
         return;
       }
 
-      // ── Send to backend ──────────────────────────────────────────────────
-      // Field names must match what POST /users expects: first_name, last_name
-      const formData = {
-        first_name: first_name,
-        last_name:  last_name,
-        email:      email,
-        password:   password
-      };
-
-      fetch(BACKEND_URL + "/users", {
-        method:  "POST",
+      fetch("http://localhost:3000/users", {
+        method: "POST",
         headers: { "Content-Type": "application/json" },
-        body:    JSON.stringify(formData)
+        body: JSON.stringify({
+          first_name: first_name,
+          last_name: last_name,
+          email: email,
+          password: password
+        })
       })
         .then(function (response) {
           return response.json();
         })
         .then(function (data) {
           if (data.message) {
-            // Success — user was created
-            alert("Account created successfully! You can now log in.");
+            localStorage.setItem("first_name", first_name);
+            localStorage.setItem("last_name", last_name);
+            alert("Account created! Welcome, " + first_name + "! You can now log in.");
             signupForm.reset();
           } else {
-            // Backend returned a validation or server error
             alert("Error: " + data.error);
           }
         })
         .catch(function (error) {
-          // Network error — backend probably not running
-          alert("Could not connect to the server. Make sure node server.js is running.");
+          alert("Could not connect to the server. Make sure npm run dev is running.");
           console.error("Signup error:", error);
         });
     });
   }
 
-  // ── LOGIN FORM ───────────────────────────────────────────────────────────
-  const loginForm = document.getElementById("login-form");
-
   if (loginForm) {
     loginForm.addEventListener("submit", function (event) {
       event.preventDefault();
 
-      const email    = document.getElementById("login-email").value.trim();
+      const email = document.getElementById("login-email").value.trim();
       const password = document.getElementById("login-password").value;
 
-      // ── Frontend validation ──────────────────────────────────────────────
-
-      // Rule 1: password must be at least 8 characters
       if (password.length < 8) {
         alert("Password must be at least 8 characters long.");
         return;
       }
+
       const specialCharPattern = /[!@#$%]/;
       if (!specialCharPattern.test(password)) {
         alert("Password must include at least one special character: ! @ # $ %");
         return;
       }
 
-      // ── Send to backend ──────────────────────────────────────────────────
-      const formData = {
-        email:    email,
-        password: password
-      };
-
-      fetch(BACKEND_URL + "/login", {
-        method:  "POST",
+      fetch("http://localhost:3000/login", {
+        method: "POST",
         headers: { "Content-Type": "application/json" },
-        body:    JSON.stringify(formData)
+        body: JSON.stringify({ email: email, password: password })
       })
         .then(function (response) {
           return response.json();
         })
         .then(function (data) {
           if (data.message) {
-            localStorage.setItem("era_user", JSON.stringify({
-              first_name: data.first_name,
-              last_name:  data.last_name,
-              student_id: data.student_id
-            }));
-            window.location.href = "dashboard.html";
+            localStorage.setItem("first_name", data.first_name);
+            localStorage.setItem("last_name", data.last_name);
+            showLoggedInUser(data);
+            alert("Login successful! Welcome back, " + data.first_name + "!");
+            loginForm.reset();
           } else {
             alert("Error: " + data.error);
           }
         })
         .catch(function (error) {
-          alert("Could not connect to the server. Make sure node server.js is running.");
+          alert("Could not connect to the server. Make sure npm run dev is running.");
           console.error("Login error:", error);
         });
     });

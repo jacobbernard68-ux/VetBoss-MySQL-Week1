@@ -53,9 +53,10 @@
               name="password" 
               placeholder="Create a password"
               minlength="8"
+              autocomplete="new-password"
               required
             >
-            <small class="password-hint">Must be at least 8 characters and include a special character (!@#$%^&*)</small>
+            <small class="password-hint">Must be at least 8 characters and include a special character (!@#$%)</small>
           </div>
           
           <button type="submit" class="auth-btn">Create Account</button>
@@ -86,6 +87,7 @@
               id="login-password" 
               name="password" 
               placeholder="Enter your password"
+              autocomplete="current-password"
               required
             >
           </div>
