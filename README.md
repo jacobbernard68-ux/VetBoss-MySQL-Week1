@@ -13,19 +13,21 @@ Full-stack project built during Week 1 of the VetBoss Academy backend developmen
 - Express.js server
 - MySQL database connection via mysql2
 - API endpoints:
+  - GET  /
   - GET  /students
-  - GET  /classes
-  - GET  /enrollments
   - POST /students
   - POST /users
+  - GET  /users
   - POST /login
+  - GET  /classes
+  - GET  /enrollments
 
 ## How to Run the Backend
 
-1. Open the backend/ folder in VS Code
+1. Open the Week1/ folder (or the repository root) in VS Code
 2. Create a .env file with: DB_PASSWORD=your_mysql_password
 3. Run: npm install
-4. Run: node server.js
+4. Run: npm run dev
 
 ## How to Run the Frontend
 
