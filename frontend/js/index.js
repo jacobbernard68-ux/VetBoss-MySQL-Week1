@@ -133,19 +133,97 @@ function attachAuthListeners() {
   const signupForm = document.getElementById("signup-form");
   const loginForm = document.getElementById("login-form");
 
-  // Students replace this signup handler in Day 5 Step 7.
   if (signupForm) {
     signupForm.addEventListener("submit", function (event) {
       event.preventDefault();
-      alert("The signup form is not wired to the backend yet.");
+
+      const first_name = document.getElementById("signup-firstname").value.trim();
+      const last_name  = document.getElementById("signup-lastname").value.trim();
+      const email      = document.getElementById("signup-email").value.trim();
+      const password   = document.getElementById("signup-password").value;
+
+      if (password.length < 8) {
+        alert("Password must be at least 8 characters long.");
+        return;
+      }
+
+      const specialCharPattern = /[!@#$%]/;
+      if (!specialCharPattern.test(password)) {
+        alert("Password must include at least one special character: ! @ # $ %");
+        return;
+      }
+
+      fetch("http://localhost:3000/users", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          first_name: first_name,
+          last_name: last_name,
+          email: email,
+          password: password
+        })
+      })
+        .then(function (response) {
+          return response.json();
+        })
+        .then(function (data) {
+          if (data.message) {
+            localStorage.setItem("first_name", first_name);
+            localStorage.setItem("last_name", last_name);
+            alert("Account created! Welcome, " + first_name + "! You can now log in.");
+            signupForm.reset();
+          } else {
+            alert("Error: " + data.error);
+          }
+        })
+        .catch(function (error) {
+          alert("Could not connect to the server. Make sure npm run dev is running.");
+          console.error("Signup error:", error);
+        });
     });
   }
 
-  // Students replace this login handler in Day 5 Step 7.
   if (loginForm) {
     loginForm.addEventListener("submit", function (event) {
       event.preventDefault();
-      alert("The login form is not wired to the backend yet.");
+
+      const email = document.getElementById("login-email").value.trim();
+      const password = document.getElementById("login-password").value;
+
+      if (password.length < 8) {
+        alert("Password must be at least 8 characters long.");
+        return;
+      }
+
+      const specialCharPattern = /[!@#$%]/;
+      if (!specialCharPattern.test(password)) {
+        alert("Password must include at least one special character: ! @ # $ %");
+        return;
+      }
+
+      fetch("http://localhost:3000/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email, password: password })
+      })
+        .then(function (response) {
+          return response.json();
+        })
+        .then(function (data) {
+          if (data.message) {
+            localStorage.setItem("first_name", data.first_name);
+            localStorage.setItem("last_name", data.last_name);
+            showLoggedInUser(data);
+            alert("Login successful! Welcome back, " + data.first_name + "!");
+            loginForm.reset();
+          } else {
+            alert("Error: " + data.error);
+          }
+        })
+        .catch(function (error) {
+          alert("Could not connect to the server. Make sure npm run dev is running.");
+          console.error("Login error:", error);
+        });
     });
   }
 }
