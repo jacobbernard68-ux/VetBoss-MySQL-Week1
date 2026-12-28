@@ -17,7 +17,7 @@ function getStoredUser() {
     return null;
   }
 
-  // Day 5 Step 7 saves the name in these two keys instead of vetboss_user.
+  // The pre-built login handler saves the name in these two keys instead of vetboss_user.
   var firstName = localStorage.getItem("first_name");
   var lastName = localStorage.getItem("last_name");
   if (firstName && lastName) {
